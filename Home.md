@@ -10,9 +10,23 @@
 
 ### API 文档
 - [API 概览](API-Overview) - 所有支持的接口总览
-- [网易云音乐 API](Netease-API) - 网易云音乐平台接口文档
-- [QQ音乐 API](QQMusic-API) - QQ音乐平台接口文档
-- [酷狗音乐 API](KuGou-API) - 酷狗音乐平台接口文档
+
+#### 网易云音乐 API（362+ 接口）
+- [网易云音乐 API 概览](Netease-API-Overview) - 平台总览和接口导航
+- [搜索](Netease-API-Search) | [歌曲](Netease-API-Song) | [专辑](Netease-API-Album) | [歌手](Netease-API-Artist)
+- [歌单](Netease-API-Playlist) | [评论](Netease-API-Comment) | [用户](Netease-API-User)
+- [其他功能](Netease-API-Other) - 云盘、云贝、音乐人、VIP等
+
+#### QQ音乐 API（69+ 接口）
+- [QQ音乐 API 概览](QQMusic-API-Overview) - 平台总览和接口导航
+- [搜索](QQMusic-API-Search) | [歌曲](QQMusic-API-Song) | [专辑](QQMusic-API-Album) | [歌手](QQMusic-API-Artist)
+- [歌单](QQMusic-API-Playlist) | [MV](QQMusic-API-MV) | [用户](QQMusic-API-User)
+
+#### 酷狗音乐 API（151+ 接口）
+- [酷狗音乐 API 概览](KuGou-API-Overview) - 平台总览和接口导航
+- [搜索](KuGou-API-Search) | [歌曲](KuGou-API-Song) | [专辑](KuGou-API-Album) | [歌手](KuGou-API-Artist)
+- [歌单](KuGou-API-Playlist) | [评论](KuGou-API-Comment) | [用户](KuGou-API-User) | [登录](KuGou-API-Login)
+- [场景音乐](KuGou-API-Scene) | [其他功能](KuGou-API-Other) - 主题音乐、曲谱、听书等
 
 ## ✨ 主要特性
 
