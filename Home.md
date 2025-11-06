@@ -28,6 +28,10 @@
 - [歌单](KuGou-API-Playlist) | [评论](KuGou-API-Comment) | [用户](KuGou-API-User) | [登录](KuGou-API-Login)
 - [场景音乐](KuGou-API-Scene) | [其他功能](KuGou-API-Other) - 主题音乐、曲谱、听书等
 
+#### Bilibili API（4+ 接口）
+- [Bilibili API 概览](Bilibili-API-Overview) - 平台总览和接口导航
+- [搜索建议](Bilibili-API-Search#搜索建议) | [搜索](Bilibili-API-Search#综合搜索) | [视频](Bilibili-API-Video) | [用户](Bilibili-API-User)
+
 ## ✨ 主要特性
 
 - 🎯 **统一接口** - 一套API规范，多个平台支持
@@ -43,6 +47,7 @@
 | 网易云音乐 | 362+ | 搜索、歌曲、专辑、歌手、榜单、歌词、评论、MV、用户、电台等 |
 | QQ音乐 | 69+ | 搜索、歌曲、专辑、歌手、榜单、歌词、评论、MV、用户等 |
 | 酷狗音乐 | 151+ | 搜索、歌曲、专辑、歌手、榜单、歌词、评论、视频、用户、FM等 |
+| Bilibili | 4+ | 搜索建议、搜索、视频信息、用户信息等 |
 
 ## 🚀 快速示例
 
@@ -57,6 +62,9 @@ curl "http://localhost:3000/search?keywords=周杰伦&platform=qqmusic"
 
 # 酷狗音乐搜索
 curl "http://localhost:3000/search?keywords=周杰伦&platform=kugou"
+
+# Bilibili搜索
+curl "http://localhost:3000/search?keyword=音乐&platform=bilibili"
 ```
 
 ### 获取歌曲详情
@@ -70,6 +78,9 @@ curl "http://localhost:3000/song/detail?ids=003OUlho2HcRHC&platform=qqmusic"
 
 # 酷狗音乐
 curl "http://localhost:3000/audio?hash=XXXXX&platform=kugou"
+
+# Bilibili播放地址
+curl "http://localhost:3000/video/playurl?bvid=BV1xx411c7mD&cid=123456&platform=bilibili"
 ```
 
 ## 📖 接口规范
@@ -79,6 +90,7 @@ curl "http://localhost:3000/audio?hash=XXXXX&platform=kugou"
 - `platform=netease` - 网易云音乐
 - `platform=qqmusic` - QQ音乐
 - `platform=kugou` - 酷狗音乐
+- `platform=bilibili` - Bilibili
 
 如果不指定 platform，默认使用网易云音乐。
 

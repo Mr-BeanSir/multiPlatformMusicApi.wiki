@@ -47,8 +47,15 @@
 
 ---
 
+### 📺 Bilibili
+- [概览](Bilibili-API-Overview)
+- [搜索](Bilibili-API-Search)
+- [播放地址](Bilibili-API-Playurl)
+
+---
+
 ### 📖 文档信息
-**版本**: 2.0  
-**平台数**: 3  
+**版本**: 2.1  
+**平台数**: 4  
 **接口数**: 150+
 
