@@ -48,10 +48,10 @@ GET http://localhost:3000/login/qr/key?platform=netease
 **2. 生成二维码**
 
 ```bash
-GET http://localhost:3000/login/qr/create?key=YOUR_KEY&platform=netease
+GET http://localhost:3000/login/qr/create?key=YOUR_KEY&qrimg=true&platform=netease
 ```
 
-返回的 `qrurl` 或 `qrimg` 用于展示二维码。
+`qrurl` 始终返回；添加 `qrimg=true` 后还会返回可直接展示的 Base64 二维码图片 `qrimg`。
 
 **3. 轮询检查扫码状态**
 
@@ -112,6 +112,8 @@ GET http://localhost:3000/login/status?platform=netease
 ```bash
 GET http://localhost:3000/login/qr/key?platform=qqmusic
 ```
+
+此接口会直接返回二维码图片 `qrImg`（data URL），不需要额外调用 `/login/qr/create` 或添加 `qrimg=true`。
 
 **2. 检查登录状态**
 
