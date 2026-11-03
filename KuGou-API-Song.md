@@ -9,6 +9,9 @@
 | `/audio` | 获取音频信息 | ❌ |
 | `/song/url` | 获取歌曲播放地址 | ❌* |
 | `/song/url/new` | 获取歌曲播放地址（新版） | ❌* |
+| `/song/auth` | 获取歌曲播放授权信息 | ✅ |
+| `/song/url/auth` | 使用授权信息获取歌曲播放地址 | ✅ |
+| `/song/url/auth/merge` | 聚合获取授权信息和歌曲播放地址 | ✅ |
 | `/lyric` | 获取歌词 | ❌ |
 | `/song/climax` | 获取歌曲高潮部分 | ❌ |
 | `/audio/related` | 获取相关音频 | ❌ |
@@ -51,7 +54,7 @@ curl "http://localhost:3000/audio?hash=XXXXX,YYYYY,ZZZZZ&platform=kugou"
 
 ## `/song/url` - 获取歌曲播放地址
 
-获取歌曲的播放URL，支持多种音质和魔法音乐。
+获取歌曲的播放地址。普通音质通常可直接请求；高音质和魔法音乐的可用性取决于歌曲及酷狗账号权限。
 
 **请求参数：**
 - `platform` - 固定值 `kugou`
@@ -66,6 +69,7 @@ curl "http://localhost:3000/audio?hash=XXXXX,YYYYY,ZZZZZ&platform=kugou"
   - `acappella` - 魔法音乐-人声
   - `subwoofer` - 魔法音乐-乐器
   - `ancient` - 魔法音乐-尤克里里
+  - `surnay` - 魔法音乐-唢呐
   - `dj` - 魔法音乐-DJ
 - `free_part` - 是否返回试听部分，默认0
 
@@ -87,35 +91,99 @@ curl "http://localhost:3000/song/url?hash=XXXXX&quality=piano&platform=kugou"
 **特色功能 - 魔法音乐：**
 - `piano` - 钢琴伴奏
 - `acappella` - 人声分离
-- `subwoofer` - 乐器演奏
+- `subwoofer` - 骨笛
 - `ancient` - 尤克里里
+- `surnay` - 唢呐
 - `dj` - DJ混音
+
+**音质说明：**
+- 普通音质可用值包括 `128`、`320`、`flac`、`high`、`viper_atmos`、`viper_clear`、`viper_tape`、`super`。具体可用音质由歌曲和账号权限决定。
+- `acappella` 等魔法音乐结果可能是包含多音轨的 MKV 文件，调用方需要能处理对应格式。
+- 播放地址由酷狗服务返回，可能有时效；请在需要播放时重新获取。
 
 ---
 
 ## `/song/url/new` - 获取歌曲播放地址（新版）
 
-新版歌曲播放地址获取接口，支持更多功能。
+新版歌曲播放地址获取接口。该接口一次返回歌曲当前支持的多种音质地址；部分音频内容经过加密，客户端可能无法直接解码。调用前应先注册设备并保存返回的 `dfid` Cookie。
 
 **请求参数：**
 - `platform` - 固定值 `kugou`
 - `hash` - 歌曲hash
 - `album_audio_id` - 专辑音频ID（可选）
-- `quality` - 音质（同上）
-- `token` - 用户token（高品质需要）
-- `userid` - 用户ID（高品质需要）
-- `vip_token` - VIP token（高品质需要）
-- `vip_type` - VIP类型（可选）
 - `free_part` - 是否返回试听部分
+- `token`、`userid`、`vip_token`、`vip_type` - 可随登录 Cookie 一并传入；可访问的音质由账号权限决定
 
 **请求示例：**
 ```bash
-curl "http://localhost:3000/song/url/new?hash=XXXXX&platform=kugou"
+curl -c cookies.txt "http://localhost:3000/register/dev?platform=kugou"
+# 后续请求继续使用保存的 Cookie（尤其是 dfid）
+curl -b cookies.txt -c cookies.txt \
+  "http://localhost:3000/song/url/new?hash=XXXXX&platform=kugou"
 ```
 
 **注意事项：**
-- 新版接口支持更多音质选项
-- 高品质音频需要VIP会员认证
+- 返回的播放地址可能是加密音频，使用前确认客户端支持对应格式
+- 需要账号权限的音质应携带有效登录 Cookie
+
+---
+
+## 授权播放地址
+
+授权播放适用于需要用户授权信息的歌曲。首次调用前先请求 `/register/dev`，并在客户端保存其 `Set-Cookie` 响应（包含 `dfid`）；后续请求都要带回同一组 Cookie。登录后可先调用 `/user/verify` 获取并保存 `auth` Cookie。不要把 `token`、`auth` 等凭证公开或写入客户端日志。
+
+### `/song/auth` - 获取歌曲播放授权
+
+获取指定歌曲的 `auth` 与 `open_time`，供 `/song/url/auth` 使用。请求需带已注册的 `dfid` Cookie；登录账号的 `auth` 可从 Cookie 读取，也可通过同名参数传入。
+
+**请求参数：**
+- `platform` - 固定值 `kugou`
+- `hash` - 歌曲 hash
+- `album_audio_id` - 专辑音频 ID（可选）
+- `auth` - 授权凭证（可选；也可使用 Cookie 中的 `auth`）
+
+**请求示例：**
+```bash
+curl -b cookies.txt -c cookies.txt \
+  "http://localhost:3000/song/auth?hash=XXXXX&platform=kugou"
+```
+
+成功响应中的 `data.auth` 和 `data.open_time` 可用于后续的授权 URL 请求。
+
+### `/song/url/auth` - 使用授权信息获取播放地址
+
+获取歌曲 URL，需要 `hash`、`auth` 与 `open_time`。通常先请求 `/song/auth`，再把返回的授权字段传入此接口；请求需继续携带 `dfid` Cookie。
+
+**请求参数：**
+- `platform` - 固定值 `kugou`
+- `hash` - 歌曲 hash
+- `auth` - `/song/auth` 返回的授权信息
+- `open_time` - `/song/auth` 返回的授权时间
+- `album_id`、`album_audio_id` - 专辑 ID、专辑音频 ID（可选）
+- `quality` - 音质，支持普通音质及上文列出的魔法音乐类型
+
+**请求示例：**
+```bash
+curl -b cookies.txt -c cookies.txt \
+  "http://localhost:3000/song/url/auth?hash=XXXXX&auth=AUTH值&open_time=时间值&quality=320&platform=kugou"
+```
+
+### `/song/url/auth/merge` - 聚合获取授权和播放地址
+
+聚合 `/song/auth` 与 `/song/url/auth`，一次请求即可获取播放地址，无需手动传递 `open_time`。请求需要已保存的 `dfid` Cookie；如账号的 `auth` 尚未写入 Cookie，可先调用 `/user/verify`，或将 `auth` 参数传入。
+
+**请求参数：**
+- `platform` - 固定值 `kugou`
+- `hash` - 歌曲 hash
+- `auth` - 授权凭证（可选；默认读取 Cookie）
+- `album_id`、`album_audio_id` - 专辑 ID、专辑音频 ID（可选）
+- `quality` - 音质（可选）
+
+**请求示例：**
+```bash
+curl -b cookies.txt -c cookies.txt \
+  "http://localhost:3000/song/url/auth/merge?hash=XXXXX&quality=320&platform=kugou"
+```
 
 ---
 
